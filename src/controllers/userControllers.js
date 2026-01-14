@@ -57,8 +57,9 @@ console.log(`the email is ${password}`)
       token: generateToken(user._id),
     });
   } else {
-    res.status(401);
-    throw new Error("Invalid Email or Password");
+    // res.status(401);
+    // throw new Error("Invalid Email or Password");
+    return res.status(401).json({message: "Invalid Email or Password!"}, {status:401});
   }
 });
 
