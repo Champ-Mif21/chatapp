@@ -5,13 +5,17 @@ const { generateToken } = require('../config/generateToken');
 const registerUser = asyncHandler(async (req,res) => {
         const {name,email,password,pic} = req.body;
         if(!name || !email || !password) {
-            res.status(400)
-            throw new Error("Please enter all fields")
-        }
+            // res.status(400)
+            // throw new Error("Please enter all fields")
+                            return res.status(400).json({message: "Please enter all fields"}, {status:400});
+
+          }
 const userExists = await User.findOne({email});
  if(userExists) {
-            res.status(400)
-            throw new Error("User already Exists!")
+            // res.status(400)
+            // throw new Error("User already Exists!")
+                    return res.status(400).json({message: "User already Exists!"}, {status:400});
+
         }
 
 const user = await User.create({
@@ -22,7 +26,7 @@ const user = await User.create({
 })
 
 if(user) {
-res.status(201).json({
+return res.status(201).json({
     _id:user.id,
     name:user.name,
     email:user.email,
@@ -30,37 +34,33 @@ res.status(201).json({
     token: generateToken(user._id),
 })
 } else {
-    res.status(400)
+    res.status(500)
     throw new Error("Failed to create User")
 }
 
 })
 
 
-const authUser = asyncHandler(async(req,res) =>{
-    const {email,password} = req.body;
+const authUser = asyncHandler(async (req, res) => {
+  const { email, password } = req.body;
+console.log(`the email is ${email}`)
+console.log(`the email is ${password}`)
+  const user = await User.findOne({ email });
 
-     if( !email || !password) {
-            res.status(400)
-            throw new Error("Please enter all fields")
-        }
-    const user = await User.findOne({email});
-
-    
-
-    if(user && (await user.matchPassword(password))) {
-res.status(201).json({
-    _id:user.id,
-    name:user.name,
-    email:user.email,
-    pic:user.pic,
-    token: generateToken(user._id),
-})
-    } else {
-        res.status(401);
-        throw new Error("INavlid credintials")
-    }
-})
+  if (user && (await user.matchPassword(password))) {
+    res.json({
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      isAdmin: user.isAdmin,
+      pic: user.pic,
+      token: generateToken(user._id),
+    });
+  } else {
+    res.status(401);
+    throw new Error("Invalid Email or Password");
+  }
+});
 
 
 
